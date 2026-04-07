@@ -1,0 +1,20 @@
+name = OA Taxonomies
+description = Builds taxonomies for OpenAuto.
+core = 7.x
+version =	0.9.10
+package = OpenAuto
+; configure = admin/openauto
+; required = TRUE
+
+; Class
+
+files[] = oatax.inc
+
+; OpenAuto
+
+dependencies[] = oabas
+
+; Core
+
+dependencies[] = taxonomy
+; dependencies[] = node

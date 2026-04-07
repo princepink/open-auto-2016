@@ -1,0 +1,33 @@
+<?php
+
+/**
+ * Implements hook_install().
+ */
+function oaglo_install() {
+	$oaglo = new OaGlo();
+	$oaglo->inst();
+}
+
+/**
+ * Implements hook_enable().
+ */
+function oaglo_enable() {
+#	$oaglo = new OaGlo();
+#	$p_vars = $oaglo->basis['basics'];
+
+#	_oaglo_set_negopro();
+}
+
+/**
+ * Implements hook_disable().
+ */
+function oaglo_disable() {
+}
+
+/**
+ * Implements hook_uninstall().
+ */
+function oaglo_uninstall() {
+}
+
+?>

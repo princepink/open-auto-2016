@@ -1,0 +1,27 @@
+/**
+ *	Sassy Cascading Stylesheet file:
+ *	Preservers
+ *	Defining static values of basic use. 
+ *
+ *	@author	Hikaru Tamaki
+ *	@date	8 Feb. 2016
+ */
+
+/**
+ *	Constants
+ *	These underscored values are firm. DO NOT CHANGE!!!
+ */
+$_unit: 16px;
+$_inter: #09f;
+
+// definitions for properties
+$unit: $_unit;
+$inter: $_inter;
+$trans: .3s;
+$gray: #777;
+
+$grand: $_unit * 64;		// screen useful width
+$lesser: 768px;
+$line: $_unit / 8;
+$cirque: $line + 1;
+$hyper: desaturate($_inter, 5%);

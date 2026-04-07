@@ -1,0 +1,475 @@
+button {
+	&.petit {
+		padding: .5em 1em;
+	}
+	@each $info, $col in $infos {
+		&.#{$info} {
+			@include bg2txt($col);
+			&:hover {
+				background: shade($col, 25%);
+			}
+		}
+	}
+}
+
+h2 {
+	border-bottom: $main_col 2px solid;
+}
+
+h3 {
+	border-bottom: $main_col 1px solid;
+}
+
+.liner {
+	box-sizing: border-box;
+}
+
+/**
+ * Jumper
+ */
+#jumper {
+	position: fixed;
+	bottom: $unit * 2;
+	right: $unit;
+	width: $unit * 2.5;
+	transition: all $trans;
+	a {
+		display: block;
+		position: relative;
+		height: $unit * 2.5;
+		background: $gray - #666;
+		text-align: center;
+		text-decoration: none;
+		border-radius: $unit * 1.25;
+		opacity: .45;
+		&:hover {
+			opacity: .69;
+		}
+		&:before {
+			content: "";
+			display: inline-block;
+			width: $unit * .75;
+			height: $unit * .75;
+			border-top: #fff $line solid;
+			border-left: #fff $line solid;
+			margin-top: $unit;
+			transform: rotate(45deg);
+		}
+		span {
+			display: none;
+		}
+	}
+}
+
+/**
+ *	Triumph
+ */
+#triumph {
+	position: fixed;
+	top: $unit;
+	left: $unit;
+	a {
+		display: block;
+		position: relative;
+		color: $gray - #666;
+		text-decoration: none;
+		font-size: 200%;
+		&::before {
+			content: "\f015";
+		}
+		span {
+			display: none;
+		}
+	}
+}
+
+/**
+ *	Crumber
+ */
+#crumber {
+	background: tint(map-get($grays, lo), 50%);
+	padding: .5em 0;
+	li {
+		color: map-get($grays, mid);
+		display: inline-block;
+		font-size: 85%;
+		&::after {
+			content: "\f105";
+			padding: 0 .5em 0 1em;
+		}
+		&:last-child::after {
+			content: "";
+		}
+	}
+	a {
+		color: map-get($grays, hi);
+		text-decoration: none;
+	}
+}
+
+h2, h3 {
+	.digger {
+		display: inline-block;
+		a {
+			display: inline-block;
+			color: map-get($grays, hi);
+			border: map-get($grays, lo) 1px solid;
+			padding: 4px 8px;
+			font-size: 50%;
+			text-decoration: none;
+			line-height: 1.1em;
+		}
+	}
+}
+
+.diggee {
+	position: relative;
+	.digger {
+		position: absolute;
+		right: $unit;
+		bottom: .1em;
+	}
+}
+
+.phantom {
+	opacity: 0;
+}
+
+img, figure {
+	&.lefty {
+		float: left;
+		margin: .5em .5em .5em 0;
+	}
+	&.righty {
+		float: right;
+		margin: .5em 0 .5em .5em;
+	}
+}
+
+.panel {
+	background: tint(map-get($grays, lo), 50%);
+	border: map-get($grays, mid) 1px solid;
+	padding-bottom: .5em;
+	margin-top: 2em;
+	margin-bottom: 2em;
+	> * {
+		padding-left: $unit;
+		padding-right: $unit;
+	}
+	@for $i from 2 through 6 {
+		h#{$i} {
+			font-weight: 700;
+			margin-bottom: .5em;
+		}
+	}
+	> h2, > h3 {
+		color: #fff;
+		font-size: 125%;
+		background: map-get($grays, mid);
+		border: none;
+		padding-top: .5em;
+		padding-bottom: .5em;
+	}
+	> h4, > h5, > h6 {
+		font-size: 110%;
+		padding-top: 1em;
+		padding-bottom: 0;
+	}
+	@each $info, $col in $infos {
+		&.#{$info} {
+			background: tint($col, 85%);
+			border-color: $col;
+			> h2, > h3 {
+				background: shade($col, 25%);
+			}
+			> h4, > h5, > h6 {
+				color: shade($col, 25%);
+			}
+		}
+	}
+}
+.picto {
+	@each $sign, $ico in $signs {
+		&.#{$sign} {
+			@for $i from 1 through 6 {
+				> h#{$i}::before {
+					content: $ico;
+					padding-right: .5em;
+				}
+			}
+		}
+	}
+}
+
+.info {
+	display: inline-block;
+	dt {
+		margin: 0;
+		padding: 0;
+		&::after {
+			display: none;
+		}
+		> span {
+			display: none;
+		}
+	}
+	dd {
+		display: inline-block;
+		border: map-get($grays, mid) 1px solid;
+		margin: .5em;
+		padding: .5em;
+	}
+}
+.date {
+	@extend .info;
+	dd {
+		border: none;
+		font-size: 110%;
+	}
+}
+
+.articles {
+	article {
+		border-bottom: map-get($grays, mid) 1px dotted;
+		margin-bottom: 1em;
+		padding-bottom: 1em;
+		> * {
+			float: right;
+			width: 80%;
+			margin: 0;
+		}
+		> .date {
+			float: left;
+			width: 20%;
+		}
+		&::after {
+			display: table;
+			content: "";
+			clear: both;
+		}
+		dd {
+			margin-left: 0;
+			padding: .25em;
+		}
+		h2, h3, h4 {
+			border: none;
+			font-size: 110%;
+			dl {
+				margin: 0;
+			}
+		}
+		p {
+			font-size: 85%;
+			line-height: 133%;
+		}
+	}
+}
+
+/**
+ *	Form elements
+ */
+%forma {
+	@include appearance(none);
+	@include borda();
+}
+%formal {
+	@extend %forma;
+	padding: .5em;
+	box-sizing: border-box;
+	height: $unit * 2.25;
+}
+.formula,
+form {
+//	vertical-align: middle;
+	* {
+		vertical-align: middle;
+	}
+	tfoot {
+		td {
+			text-align: center;
+		}
+	}
+	input, textarea, select {
+		&:focus {
+			outline: tint($ui_col, 75%) medium solid;
+		}
+	}
+	textarea, select {
+		@extend %formal;
+	}
+	textarea {
+		width: 90%;
+	}
+	select {
+		color: map-get($grays, mid);
+		background: #fff;
+		border-radius: $cirque;
+		padding: .5em 1.5em .5em .5em;
+		&.selected {
+			color: $inter;
+			border-color: $inter;
+		}
+	}
+	label.selector {
+		position: relative;
+		&::after {
+			content: "";
+			display: inline-block;
+			position: absolute;
+			width: $unit - 10;
+			height: $unit - 10;
+			top: .5em;
+			right: .75em;
+			@include borda(bottom, left);
+			transform: rotate(-45deg);
+		}
+		&.selected {
+			&::after {
+				border-color: $inter;
+			}
+		}
+	}
+	label {
+		> input {
+			margin: 0;
+		}
+	}
+	input {
+		margin: $line;
+		@each $fielder in $fielders {
+			&[type=#{$fielder}] {
+				@extend %formal;
+			}
+			@each $commander in $commanders {
+				&[type=#{$fielder}] + [type=#{$commander}] {
+					position: relative;
+				//	top: 1px;
+					margin-left: $unit * -0.25;
+				}
+				&[type=#{$fielder}]:focus + [type=#{$commander}] {
+		//			outline: tint($ui_col, 75%) $line / 2 solid;
+				}
+			}
+		}
+		@each $commander in $commanders {
+			&[type=#{$commander}] {
+				@extend %formal;
+				line-height: 100%;
+			}
+		}
+		@each $operator in $operators {
+			&[type=#{$operator}]:focus {
+				outline: none;
+			}
+		}
+		&[disabled] {
+			background: map-get($grays, lo);
+			opacity: .7;
+		}
+/*
+		&[type=search] {
+			&::before {
+				content: "\f002";
+			}
+		}
+*/
+		&[type=file] {
+			display: inline;
+			max-width: $unit * 18;
+		}
+		&[type=radio], &[type=checkbox] {
+			position: relative;
+			@extend %forma;
+			background: map-get($grays, lo);
+			width: $unit;
+			height: $unit;
+			box-sizing: content-box;
+			margin: 0;
+			&::after {
+				content: "";
+				display: inline-block;
+				position: absolute;
+				opacity: 0;
+				transition: $trans;
+			}
+			&:checked {
+				border-color: $ui_col;
+				background: #fff;
+				&::after {
+					opacity: 1;
+				}
+			}
+		}
+		&[type=radio] {
+			border-radius: $unit;
+			&::after {
+				width: $unit;
+				height: $unit;
+				border-radius: $unit;
+				background: $ui_col;
+			}
+			&:checked:after {
+				transform: scale(.5);
+			}
+		}
+		&[type=checkbox] {
+			border-radius: $cirque;
+			&:after {
+				width: $unit / 2 + 1;
+				height: $unit / 4 + 1;
+				top: $line;
+				left: $line;
+				border-bottom: $ui_col $line solid;
+				border-left: $ui_col $line solid;
+				transform: rotate(-50deg);
+			}
+		}
+		&[type=submit] {
+	//		color: shade($inter, 50%);
+	//		background-color: tint($inter, 50%);
+			$bg: $inter;
+			@include bg2txt($bg);
+		}
+	}
+}
+.switcher {
+	[type=radio] {
+		display: none;
+		&:checked + label {
+			@include bg2txt($inter);
+		}
+	}
+	label {
+		display: table-cell;
+		@include borda();
+		width: $unit * 2;
+		height: $unit * 2;
+		text-align: center;
+		vertical-align: middle;
+		border-collapse: collapse;
+		cursor: pointer;
+	//	transition: $trans;
+	}
+/*
+	input {
+		&[type=radio] {
+			@include appearance(none);
+			outline: none;
+			display: inline-block;
+			@include borda();
+			text-align: center;
+		//	font-size: 100%;
+			&:before {
+				content: attr(title);
+				padding: .25em .5em;
+				display: inline-block;
+			}
+			&:checked {
+				&:before {
+					@include bg2txt($inter);
+				}
+			}
+		}
+	}
+*/
+}

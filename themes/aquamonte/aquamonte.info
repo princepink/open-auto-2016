@@ -1,0 +1,25 @@
+name = AquaMonte
+description = A powerful base theme to fulfill the modern architecture and technologies, HTML5, CSS3, responsive layout, proper UI, and so on - writen by Hikaru Tamaki (<a href="http://pearlpuppy.com">Pearlpuppy</a>).
+core = 7.x
+version =	0.9.10
+
+regions[header_1] = Header 1
+regions[header_2] = Header 2
+regions[expander] = Expander
+regions[content] = Content
+regions[sidebar] = Sidebar
+regions[mighty] = Mighty
+regions[footer_1] = Footer 1
+regions[footer_2] = Footer 2
+
+; The cascading stylesheets are called in template.php
+; So, comment out below.
+stylesheets[all][] = styles/base.css
+stylesheets[all][] = styles/aquamonte.css
+
+; Settings
+
+;	settings[default_logo] = 0
+;	settings[logo_path] = profiles/openauto/themes/aquamonte/logo.png
+;	settings[default_favicon] = 0
+;	settings[favicon_path] = profiles/openauto/themes/aquamonte/favicon.png

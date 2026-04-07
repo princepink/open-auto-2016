@@ -1,0 +1,544 @@
+<?php
+
+/**
+ * Implements hook_modules_enabled().
+ */
+function oaglo_modules_enabled($modules) {
+	_oaglo_entrans_nodes($modules);
+}
+
+/**
+ * Implements hook_modules_disabled().
+ */
+function oaglo_modules_disabled($modules) {
+	_oaglo_detrans_nodes($modules);
+}
+
+/**
+ * Implements hook_locale().
+ *
+function oaglo_locale($op = 'groups') {
+	switch ($op) {
+		case 'groups':
+			return array('openauto' => 'OpenAuto');		// set text-group of the project.
+			break;
+	}
+}*/
+
+function oaglo_update_7100() {
+	locale_system_update(array('oaglo'));
+}
+
+/**
+ * Implements hook_block_info_alter().
+ */
+function oaglo_block_info_alter(&$blocks, $theme, $code_blocks) {
+	$oaglo = new OaGlo();
+	// make project blocks globalize.
+	$_blocks = $oaglo->g11n_blocks();
+	foreach ($_blocks as $_prop) {
+		$_props = explode(':', $_prop);
+		if (!isset($blocks[$_props[0]][$_props[1]])) {
+			continue;
+		}
+		$blocks[$_props[0]][$_props[1]]['i18n_mode'] = 1;
+	}
+/*
+	$_menus = _oa_get_ini(_oa_dir() . '/oanav', 'menus');
+	foreach ($_menus as $_menu_name) {
+		$blocks['menu'][$_menu_name]['i18n_mode'] = 1;
+	}
+*/
+}
+
+/**
+ * Implements hook_block_view_alter().
+ */
+function oaglo_block_view_alter(&$data, $block) {
+	// refine locale_block_view
+	if ($block->module == 'locale' && $block->delta == 'language') {
+		$data['subject'] = 'Languages';
+	}
+/*
+	if ($block->module == 'locale' && $block->delta == 'language') {
+		if (drupal_multilingual()) {
+			$path = drupal_is_front_page() ? '<front>' : $_GET['q'];
+			$links = language_negotiation_get_switch_links($block->delta, $path);		
+			if (isset($links->links)) {
+				$class = "language-switcher-{$links->provider}";
+				$variables = array('links' => $links->links, 'attributes' => array('class' => array($class)));
+				$variables['attributes']['id'] = 'lingo';		// just adding this
+				$data['content'] = theme('links__locale_block', $variables);
+				$data['subject'] = t('Languages');
+			}
+		}
+	}
+*/
+}
+
+/**
+ * Implements hook_date_formats().
+ */
+function oaglo_date_formats() {
+	$oaglo = new OaGlo();
+	$formats = array();
+	$_formats = $oaglo->ini['date_formats'];
+	foreach ($_formats as $type => $props) {
+		foreach ($props as $_langs => $format) {
+			$locales = $_langs == 'all' ? $oaglo->langs : explode(':', $_langs);
+			$formats[] = array(
+				'type' => $type,
+				'format' => $format,
+				'locales' => $locales,
+			);
+		}
+	}
+	return $formats;
+}
+
+/**
+ * Implements hook_date_format_types().
+ */
+function oaglo_date_format_types() {
+	$oaglo = new OaGlo();
+	$format_types = array();
+	$_formats = $oaglo->ini['date_formats'];
+	$labels = $oaglo->ini['localizees']['date_formats'];
+	foreach ($_formats as $type => $props) {
+		if (strpos($type, 'oa_') !== 0) {
+			continue;
+		}
+		$format_types[$type] = t($labels[$type]);
+	}
+	return $format_types;
+}
+
+/**
+ * Implements hook_views_pre_render().
+ */
+function oaglo_views_pre_render(&$view) {
+	$oaglo = new OaGlo();
+	$oavis = new OaVis();
+	$oanod = new OaNod();
+	$_types = $oanod->types();
+	$labels = $oanod->ini['labels']['_types'];
+	$_labels = $oavis->ini['labels']['_views'];
+	$excepts = $oanod->noarcs;
+	$_views = array_diff($_types, $excepts);
+
+	if (in_array($view->name, $_views)) {
+		$name = 'views:' . $view->name . ':default:title';
+		$default = isset($_labels[$view->name]) ? $_labels[$view->name] : $labels[$view->name];
+#		$view->build_info['title'] = i18n_string_translate('views:' . $view->name . ':default:title', $default);
+		$view->build_info['title'] = $oaglo->string_fallback($name, $default);
+	}
+}
+
+/**
+ * Implements hook_form_alter().
+ *
+function oaglo_form_alter(&$form, &$form_state, $form_id) {
+#  print_r($form);
+}*/
+
+/**
+ * Implements hook_form_FORM_ID_alter().
+ *
+function oaglo_form_variable_realm_select_variables_form_alter(&$form, &$form_state, $form_id) {
+	$form['variables']['oa_basic_settings']['oa_description']['#default_value'] = 1;
+}*/
+
+/**
+ * Implements hook_form_FORM_ID_alter().
+ */
+function oaglo_form_oabas_basics_form_alter(&$form, &$form_state, $form_id) {
+}
+
+/**
+ * Definition of multilingual proposers.
+ */
+function _oaglo_translators() {
+	$translators = array(
+		'locale' => 1,
+		'translation' => TRANSLATION_ENABLED,		// this constant returns (integer) 2
+		'entity_translation' => 4,
+		// ... can put others if needed.
+	);
+	return $translators;
+}
+
+function _oaglo_lang_propse($proposers) {
+	// descendent sort to raise maximum
+	arsort($proposers);
+	return array_shift($proposers);
+}
+
+function _oaglo_transable_types() {
+	$ables = array();
+	$ontypes = _oa_ontypes();
+	$_unts = _oa_get_ini(__DIR__, 'untranslatables');
+	$unts = $_unts ? $_unts : array();
+	if (is_array($ontypes) && is_array($unts)) {
+		$ables = array_diff($ontypes, $unts);
+	}
+	return $ables;
+}
+
+/**
+ *	@palam	$modules	(array)
+ */
+function _oaglo_entrans_nodes($modules = array()) {
+	$types = _oaglo_transable_types();
+	if (empty($modules)) {
+		$proposers = _oaglo_lang_proposers();
+	} else {
+		$trnsl8rs = _oaglo_translators();
+		$modules = array_flip($modules);
+		$proposers = array_intersect_key($trnsl8rs, $modules);
+	}
+	$proposal = _oaglo_lang_propse($proposers);
+	if ($proposal >= 1) {
+		// Set language options in each node type edit screen.
+		foreach ($types as $type) {
+			variable_set("language_content_type_$type", $proposal);		// 'Publish Options' > 'Multilingual Support'
+			variable_set("i18n_node_options_$type", array('required'));		// 'Multilingual Settings' > 'Extended Language Options'
+		}
+	}
+}
+
+/**
+ *	Even when disabling translator modules, available node types still remain translatable (keeping proposal 1).
+ */
+function _oaglo_detrans_nodes($modules) {
+	$translators = _oaglo_translators();
+	$types = _oaglo_transable_types();
+	$intrs = array_intersect($modules, array_keys($translators));
+	if (!empty($intrs)) {
+#	}
+#	if (in_array('entity_translation', $modules) || in_array('translation', $modules)) {
+		foreach ($types as $type) {
+			variable_set("language_content_type_$type", 1);
+		}
+	}
+}
+
+/**
+ * detects modules who support multilingual within node types (suggesting 'language_content_type') in current circumstances.
+ */
+function _oaglo_lang_proposers() {
+	$proposers = array();
+	$trnsl8rs = _oaglo_translators();
+	foreach ($trnsl8rs as $trnsl8r => $proposal) {
+		if (module_exists($trnsl8r)) {
+			$proposers[$trnsl8r] = $proposal;
+		}
+	}
+	return $proposers;
+}
+
+/**
+ * Sets language negotiation providers.
+ * @on	/admin/config/regional/language/configure
+ * @module	Locale
+ * @param	$enables	array	key: language type name, value: an array of provider weights keyed by provider ID.
+ */
+function _oaglo_set_negopro() {
+	$npids = _oa_get_ini(__DIR__, 'providers');
+	$providers = language_negotiation_info();
+	$types = language_types();
+	if (empty($npids) || empty($providers) || empty($types)) {
+		return;
+	}
+	if (!in_array('language-default', $npids)) {
+		// the default provider is always required.
+		$npids[] = 'language-default';
+	}
+	foreach ($npids as $npid) {
+		if (!isset($providers[$npid])) {
+			continue;
+		}
+		$provider = $providers[$npid];
+		$_types = isset($provider['types']) ? $provider['types'] : $types;
+		foreach ($_types as $_type) {
+			$enables[$_type][$npid] = isset($providers[$npid]['weight']) ? $providers[$npid]['weight'] : 0;
+		}
+	}
+	foreach ($types as $type) {
+		if (!empty($enables[$type])) {
+			language_negotiation_set($type, $enables[$type]);
+			variable_set("locale_language_providers_weight_$type", $enables[$type]);
+		}
+	}
+}
+
+function _oaglo_get_po_files() {
+	$po_files = array();
+	$assets = scandir(_openauto_dir() . '/translations');
+	foreach ($assets as $asset) {
+		$r1dot = strrpos($asset, '.');
+		$r2dot = $r1dot ? strrpos($asset, '.', $r1dot - strlen($asset) - 1) : 0;
+		if (strpos($asset, 'drupal') === 0 && substr($asset, $r1dot) == '.po') {
+			$langcode = substr($asset, $r2dot + 1, $r1dot - $r2dot - 1);
+			$po_files[$langcode] = $asset;
+		}
+	}
+	return $po_files;
+}
+
+function _oaglo_add_langs() {
+	// adds additional languages
+	$preinsts = _oaglo_get_po_files();
+	$exists = language_list();
+	if (!empty($preinsts)) {
+		foreach ($preinsts as $langcode => $po_file) {
+			if (!array_key_exists($langcode, $exists)) {
+				locale_add_language($langcode);
+			}
+		}
+	}
+}
+
+function _oaglo_refine_langs() {
+	// refines the languages weights and prefixes
+	$exists = language_list();
+	if (empty($exists)) {
+		return;
+	}
+	$lcs = array_keys($exists);
+	$w8s = _oa_get_ini(__DIR__, 'weights');
+	$_def = (object) array('language' => null);
+	$def = variable_get('language_default', $_def);
+	$deflc = $def->language;
+	foreach ($lcs as $lc) {
+		if (!empty($w8s)) {
+			$w8 = array_key_exists($lc, $w8s) ? $w8s[$lc] : 0;
+		} else {
+			$w8 = 0;
+		}
+		$resets[$lc]['prefix'] = $lc == $deflc ? '' : $lc;
+		$resets[$lc]['weight'] = $lc == $deflc ? -10 : $w8;
+	}
+	foreach ($resets as $lc => $fields) {
+		db_update('languages')
+		->fields($fields)
+		->condition('language', $lc)
+		->execute();
+	}
+	if (!empty($deflc) && !empty($resets[$deflc])) {
+		$def->weight = $resets[$def->language]['weight'];
+		$def->prefix = $resets[$def->language]['prefix'];
+		variable_set('language_default', $def);
+	}
+}
+
+/**
+ *	Translates navigation menus.
+ */
+function _oaglo_trans_navs() {
+	$menus = _oa_get_ini(_oa_dir() . '/oanav', 'menus');
+	$langs = array_keys(language_list());
+	foreach ($menus as $menu_name => $titles) {
+		foreach ($langs as $lang) {
+			$ted_ttl = isset($titles[$lang]) ? $titles[$lang] : null;
+			if ($ted_ttl) {
+				i18n_string_translation_update("menu:menu:$menu_name:title", $ted_ttl, $lang);
+			}
+		}
+	}
+	// ... and links
+}
+
+/**
+ *	Translates node types.
+ */
+function _oaglo_trans_types() {
+	$types = _oa_get_ini(_oa_dir() . '/oanod', 'types');
+	$langs = array_keys(language_list());
+	if (empty($types)) {
+		return;
+	}
+	foreach ($types as $tmn => $names) {
+		foreach ($langs as $lang) {
+			$res = null;
+			switch ($lang) {
+				case 'ja':
+					continue 2;		// continue for the both loops of switch and foreach.
+				case 'en':
+					$res = ucfirst($tmn);
+					break;
+			}
+			$ted = isset($names[$lang]) ? $names[$lang] : $res;
+			if ($ted) {
+				i18n_string_translation_update("node:type:$tmn:name", $ted, $lang);
+			}
+		}
+	}
+}
+
+/**
+ *	Translates and sets translation mode for taxonomies.
+ */
+function _oaglo_trans_taxes() {
+	$glo_ini = _oa_get_ini(__DIR__);
+	$tax_ini = _oa_get_ini(_oa_dir() . '/oatax');
+	$langs = array_keys(language_list());
+	if (empty($tax_ini)) {
+		return;
+	}
+	$vocs = $tax_ini['vocabularies'];
+	foreach ($vocs as $vmn) {
+		$voc = taxonomy_vocabulary_machine_name_load($vmn);
+		if (!$voc) {
+			continue;
+		}
+		// set Translation mode: Localize
+		$voc->i18n_mode = 1;
+		// and update the Vocabulary data
+		taxonomy_vocabulary_save($voc);
+		// translate vocabulary
+		$vid = $voc->vid;
+		foreach ($langs as $lang) {
+			$res = null;
+			switch ($lang) {
+				case 'ja':
+					continue 2;		// continue for the both loops of switch and foreach.
+				case 'en':
+					$res = ucfirst($vmn);
+					break;
+			}
+			$ted = isset($glo_ini['vocabularies'][$vmn][$lang]) ? $glo_ini['vocabularies'][$vmn][$lang] : $res;
+			if ($ted) {
+				i18n_string_translation_update("taxonomy:vocabulary:$vid:name", $ted, $lang);
+			}
+		}
+		// translate terms
+		$terms = isset($tax_ini[$vmn]) ? $tax_ini[$vmn] : array();
+		foreach ($terms as $root_nice => $nices) {
+			foreach ($nices as $nice) {
+				$path = drupal_lookup_path('source', $vmn . '/' . $nice);
+				if (!$path) {
+					continue;
+				}
+				$tid = intval(substr($path, strrpos($path, '/') + 1));
+	#			$term = taxonomy_get_term_by_name($names['ja'], $vmn);
+				if (!$tid) {
+					continue;
+				}
+	#			$tid = $term->tid;
+				$term = taxonomy_term_load($tid);
+				foreach ($langs as $lang) {
+					$res = null;
+					switch ($lang) {
+						case 'ja':
+							continue 2;		// continue for the both loops of switch and foreach.
+						case 'en':
+							$res = ucfirst($nice);
+							break;
+					}
+					$ted = isset($glo_ini['terms'][$nice][$lang]) ? $glo_ini['terms'][$nice][$lang] : $res;
+					if ($ted) {
+						i18n_string_translation_update("taxonomy:term:$tid:name", $ted, $lang, $term->name);
+					}
+				}
+			}
+		}
+	}
+}
+
+/**
+ *	Language fallback
+ */
+function _oaglo_lang_fallback($lang, $candies = array()) {
+	$lang_alt = null;
+	$lang_sys = 'en';		// system language
+	$lang_def = language_default('language');		// site default language
+	if ($lang == $lang_def) {
+		// do nothing
+		return $lang;
+	}
+	$languages = locale_language_list();		// enabled languages
+	$langs = array_keys($languages);
+	if (!in_array($lang, $langs)) {
+		// in case disable language has been thrown
+		return false;
+	}
+	if (!is_array($candies)) {
+		// in case invalid arguments thrown
+		return false;
+	}
+	// refine candidates
+	if (empty($candies)) {
+		$candies = $langs;
+	} else {
+		$candies = array_intersect($langs, $candies);
+		if (empty($candies)) {
+			// in case no enable language in candidates
+			return false;
+		}
+	}
+	// judge
+	if (in_array($lang, $candies)) {
+		// straight
+		$lang_alt = $lang;
+	} else {
+		// falling-back process
+		$dash = strpos($lang, '-');
+		if ($dash !== false) {
+			// detect same group language
+			$lang_group = substr($lang, 0, $dash + 1);
+			$gr_candies = preg_grep("/^" . $lang_group . "/", $candies);
+			$lang_alt = empty($gr_candies) ? $lang_sys : array_shift($gr_candies);
+		} else {
+			$lang_alt = $lang_sys;
+		}
+		if (!in_array($lang_alt, $candies)) {
+			// in case system language not in candidates
+			$lang_alt = $lang_def;
+		}
+	}
+	return $lang_alt;
+}
+
+/**
+ * Translates navigation link
+ */
+function _oaglo_trans_node_link($path, $lang) {
+#	global $oa;
+	$_path = $path;
+	$_lang = $lang;
+	$tr_paths = translation_path_get_translations($path);
+	if (!empty($tr_paths)) {
+		$_lang = _oaglo_lang_fallback($lang, array_keys($tr_paths));
+		$_path = $tr_paths[$_lang];
+	}
+	$nid = oa_path2id($_path);
+	$ttl = node_load($nid)->title;
+	$link = array(
+		'path' => $_path,
+		'title' => $ttl,
+		'prefix' => $_lang,
+	);
+	return (object) $link;
+}
+
+function _oaglo_trans_taxonomy_link($path, $lang) {
+}
+
+/**
+ * Implements hook_multilingual_settings_changed().
+ *
+function oaglo_multilingual_settings_changed() {
+#	_oaglo_refine_langs();
+}*/
+/**
+ * Implements hook_language_init().
+ *
+function oaglo_language_init() {
+}*/
+
+/**
+ * Implements hook_language_types_info_alter().
+ *
+function oaglo_language_types_info_alter(&$language_types) {
+}*/
+?>

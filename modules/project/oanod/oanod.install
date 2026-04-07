@@ -1,0 +1,47 @@
+<?php
+
+/**
+ * Implements hook_install().
+ */
+function oanod_install() {
+	$oanod = new OaNod();
+	$oanod->inst();
+#	_oanod_refines();
+}
+
+/**
+ * Implements hook_enable().
+ */
+function oanod_enable() {
+}
+
+/**
+ * Implements hook_disable().
+ */
+function oanod_disable() {
+}
+
+/**
+ * Implements hook_uninstall().
+ */
+function oanod_uninstall() {
+}
+
+/**
+ * Implements hook_uninstall().
+ *
+function oanod_uninstall() {
+	$_types = _get_types();
+	$types = array_keys($_types);
+	foreach ($types as $type) {
+		node_type_delete($type);
+	}
+}
+function oanod_enabled() {
+	$_types = _get_types();
+	$types = array_keys($_types);
+	foreach ($types as $type) {
+		node_type_delete($type);
+	}
+}*/
+?>

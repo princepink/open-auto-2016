@@ -1,0 +1,205 @@
+<?php
+require_once('oabas.mpi.php');
+
+/**
+ * Implements hook_css_alter().
+ */
+function oabas_css_alter(&$css) {
+	// Refine project front styles.
+	$oa = new OpenAuto();
+	$front_styles = $oa->stylists();
+	foreach ($front_styles as $data) {
+		if (!isset($css[$data['path']])) {
+			continue;
+		}
+		$css[$data['path']]['preprocess'] = false;		// render in @madeia or not
+		$css[$data['path']]['weight'] = $data['weight'];
+	}
+	variable_set('oabas_css', $css);
+}
+
+/**
+ * Implements hook_permission().
+ * @by system.api.php
+ */
+function oabas_permission() {
+	return array(
+		'administer openauto' => array(
+			'title' => t('administer OpenAuto'),
+		#	'description' => t('Allows a user to configure patterns for automated aliases and bulk delete URL-aliases.'),
+		),
+	);
+}
+
+/**
+ * Implements hook_modules_enabled().
+ * @by system.api.php
+ */
+function oabas_modules_enabled($modules) {
+	if (in_array('pathauto', $modules)) {
+		// initializes pathauto defaults
+		_oabas_set_noaliases();
+	}
+/*
+	if (in_array('oaglo', $modules)) {
+		$oaglo = new OaGlo();
+		$oaglo->vars_globalizer();
+	}
+*/
+}
+
+/**
+ * Implements hook_form_FORM_ID_alter().
+ * @by system.api.php
+ * @on	/admin/config/search/path/patterns
+ */
+function oabas_form_pathauto_patterns_form_alter(&$form, &$form_state, $form_id) {
+	// In this form, pathauto reads the 2nd argument as for reserving default value from each entity's module (e.g. node) in variable_get(), 
+	// though kills them away for no longer being used.
+	$vars = _oabas_get_pathauto_vars();
+	foreach ($vars as $ent => $var) {
+		$form[$ent][$var]['#default_value'] = variable_get($var);
+	} 
+}
+
+/**
+ * Implements hook_menu().
+ * @by system.api.php
+ */
+function oabas_menu() {
+	$oa = new OpenAuto();
+	$file = 'oabas.admin.inc';
+	$axs = array('administer openauto');
+
+	$items['admin/openauto'] = array(
+		'title' => 'OpenAuto',
+#		'page callback' => '_oabas_conf_intro',
+		'page callback' => 'drupal_get_form',
+		'page arguments' => array('oabas_basics_form'),
+#		'access callback' => true,
+		'access arguments' => array(1),
+		'file' => $file,
+#		'expanded' => true,
+		'type' => MENU_NORMAL_ITEM,
+	);
+/*
+	$items['admin/openauto/details'] = array(
+		'title' => '詳細設定',
+		'page callback' => 'drupal_get_form',
+		'page arguments' => array('oabas_details_form'),
+		'access arguments' => array(1),
+		'file' => $file,
+		'type' => MENU_LOCAL_TASK,
+	);
+	$items['admin/openauto/basics'] = array(
+		'title' => $oa->basis['labels']['_settings']['basics'],
+		'page callback' => 'drupal_get_form',
+		'page arguments' => array('oabas_basics_form'),
+#		'access callback' => true,
+		'access arguments' => array(1),
+		'file' => $file,
+#		'expanded' => true,
+		'weight' => 46,
+		'type' => MENU_LOCAL_TASK,
+#		'type' => MENU_DEFAULT_LOCAL_TASK,
+	);
+*/
+	return $items;
+}
+
+/**
+ * Implements hook_form_FORM_ID_alter().
+ */
+function oabas_form_locale_date_format_form_alter(&$form, &$form_state, $form_id) {
+#	$form['ja']['date_format_long']['#default_value'] = 'Y年n月j日(l) H:i';
+}
+
+function _oabas_get_entities() {
+	$entities = array(
+		'node',
+		'taxonomy_term',
+		'user',
+	);
+	return $entities;
+}
+
+function _oabas_get_pathauto_vars() {
+	$ents = _oabas_get_entities();
+	foreach ($ents as $ent) {
+		$vars[$ent] = 'pathauto_' . $ent . '_pattern';
+	}
+	return $vars;
+}
+
+function _oabas_set_noaliases() {
+	$vars = _oabas_get_pathauto_vars();
+	foreach ($vars as $var) {
+		variable_set($var, null);
+	}
+}
+
+function _oabas_conf_intro() {
+	$markup = '<p>' . _('Configure OpenAuto settings.') . '</p>';
+	$markup .= '<p><a href="/admin/modules#edit-modules-openauto">OpenAuto Modules</a></p>';
+	return array('#markup' => $markup);
+}
+
+
+/*
+function _g($key, $langcode = null) {
+	global $language;
+	$lang = $langcode ? $langcode : $language->language;
+	$def_lang = variable_get('language_default')->language;
+	$gloss = parse_ini_file(__DIR__ . '/gloss.ini', true);
+	if (!$gloss || !array_key_exists($key, $gloss)) {
+		drupal_set_message("Undefined '$key' has been passed.", 'warning');
+		return;
+	}
+	$sets = $gloss[$key];
+	if (!array_key_exists($lang, $sets)) {
+		$lang = array_key_exists($lang, $gloss['fallbacks']) ? $gloss['fallbacks'][$lang] : $def_lang;
+		if (!array_key_exists($lang, $sets)) {
+			$lang = array_key_exists('en', $sets) ? 'en' : 'ja';		// secondary value 'ja' is just a reserver for the case of the default is 3rd language.
+		}
+	}
+	$ted = array_key_exists($lang, $sets) ? $sets[$lang] : array_shift($sets);
+	return $ted;
+}
+*/
+
+/*
+function _get_antis() {
+	$_antis = array(
+		'Hoge',
+		'Twitter',
+	);
+	return $_antis;
+}
+
+function _disable_antis(&$form, &$form_state) {
+	$do = $form_state['values']['oabas_disable_antis'];
+	if (!$do) {
+		return;
+	}
+	$dis = array();
+	$antis = _get_antis();
+	$mod_infos = system_get_info('module');
+	foreach ($mod_infos as $mn => $mod_info) {
+		if (in_array($mod_info['name'], $antis)) {
+			$dis[] = $mn;
+		}
+	}
+	if (!empty($dis)) {
+		module_disable($dis);
+	}
+}
+*/
+
+
+/**
+ * Implements hook_locale().
+ *
+function oabas_locale() {
+	return array('openauto' => 'OpenAuto');
+}*/
+?>

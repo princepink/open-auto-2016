@@ -1,0 +1,54 @@
+<?php
+/**
+ * Implements hook_menu().
+ */
+function oasand_menu() {
+	$file = 'oasand.admin.inc';
+	$axs = array('administer openauto');
+	$items['admin/openauto/oasand'] = array(
+		'title' => 'Sandra',
+		'page callback' => '_sandre',
+#		'access callback' => true,
+		'access arguments' => array(1),
+#		'file' => $file,
+#		'expanded' => true,
+		'weight' => 45,
+		'type' => MENU_LOCAL_TASK,
+	);
+	$items['admin/openauto/execution'] = array(
+		'title' => 'Execution',
+		'page callback' => 'drupal_get_form',
+		'page arguments' => array('_oasand_exec'),
+#		'access callback' => true,
+		'access arguments' => array(1),
+		'file' => $file,
+#		'expanded' => true,
+		'weight' => 46,
+		'type' => MENU_LOCAL_TASK,
+	);
+	return $items;
+}
+
+function _sandre() {
+	return theme('sandre_template');
+#	include_once('sandre.php');
+}
+
+/**
+ * Implements hook_theme().
+ */
+function oasand_theme(){
+	return array(
+		'sandre_template' => array(
+			'template' => 'sandre',		// this to read sandre.tpl
+		),
+	);
+}
+
+/**
+ * Implements hook_page_alter().
+ *
+function oasand_page_alter(&$page) {
+	if (isset($page['page_top']['toolbar'])) {
+	}
+}*/

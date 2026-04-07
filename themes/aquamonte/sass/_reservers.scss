@@ -1,0 +1,176 @@
+@charset "UTF-8";
+/**
+ *	Reservers
+ *	This Sassy Cascading Stylesheet file mentions only Variables, Mixins, and Functions. 
+ *
+ *	@author	Hikaru Tamaki
+ *	@date	6 Oct. 2015
+ */
+
+
+// Variables
+
+/**
+ *	Integers
+ */
+//$_std_size: 16px;
+//$grand: 960px;
+$cirque: 3px;
+
+/**
+ *	Strings
+ */
+$vendors: moz, webkit, o, ms;
+
+/**
+ *	Elements
+ */
+$blocks: html, body, address, blockquote, center, div, figure, figcaption, footer, form, header, hr, legend, listing, main, p, plaintext, pre, summary, xmp, article, aside, h1, h2, h3, h4, h5, h6, hgroup, nav, section, dir, dd, dl, dt, menu, ol, ul, fieldset;
+// Input types
+$fielders: text, search, tel, url, email, password, datetime, month, week, time, datetime-local, number;
+$operators: range, checkbox, radio, file, color, date;
+$commanders: button, submit, reset, image;
+
+/**
+ *	Fonts
+ */
+$serif: serif;
+$sans: sans-serif;
+
+$icon: "FontAwesome";
+
+$g_win: "Meiryo", "MS PGothic";
+$g_mac: "Hiragino Kaku Gothic ProN", "Hiragino Kaku Gothic Pro";
+$g_mac_v: "Hiragino Sans";
+$g_axis: "Axis Std";
+$g_adobe: "Kozuka Gothic Pr6N", "Kozuka Gothic Pro";
+$g_yu: "YuGothic", "Yu Gothic";
+$g_lat: "Helvetica Neue", helvetica, arial;
+$g_google: "Open Sans";
+
+$goth_varius: $g_mac_v, $g_axis, $g_adobe;
+$goth_snob: $g_yu, $g_axis;
+
+$goth_mac: $g_mac_v, $g_mac;
+$goth_os: $goth_mac, $g_win, $sans;
+$goth: $g_lat, $goth_os;
+
+$sans_varius: $g_google, $g_lat, $goth_varius, $sans;
+$sans_snob: $goth_snob, $g_lat, $goth_os;
+
+$m_win: "MS PMincho";
+$m_mac: "Hiragino Mincho ProN";
+$m_adobe: "Kozuka Mincho Pr6N", "Kozuka Mincho Pro";
+$m_yu: "YuMincho", "Yu Mincho";
+$m_lat: "Garamond", "Century", "Times New Roman", times;
+
+$min_os: $m_mac, $m_win, $serif;
+$min: $m_lat, $min_os;
+
+$serif_varius: $m_lat, $m_adobe, $min_os;
+$serif_snob: $m_lat, $m_yu, $min_os;
+
+$fonts: $sans_varius;
+
+/**
+ *	Colours
+ */
+$keys: (
+	main:	#666,
+	sub:	#ccc,
+);
+$ntc: (		// Nippon traditional colors
+	principal:	#005CAF,		// Ruri
+	welldone:	#7BA23F,		// Moegi
+	featured:	#C99833,		// Kuwacha
+	notice:		#91989F,		// Ginnezumi
+	attention:	#2EA9DF,		// Tsuyukusa
+	caution:	#E98B2A,		// Beniukon
+	warning:	#CB1B45,		// Kurenai
+//	emergency:
+);
+
+$signs: (
+	principal:	"\f0a3",		// 
+	welldone:	"\f00c",		// 
+	featured:	"\f02e",
+	notice:		"\f0eb",
+	attention:	"\f05a",		// 
+	caution:	"\f06a",		// 
+	warning:	"\f071",		// 
+);
+
+$gsc: (		// Google standard colors
+	principal:	#2196f3,
+	welldone:	#4caf50,
+	attention:	#00bcd4,
+	caution:	#ff9800,
+	warning:	#e91e63,
+);
+
+$uics: (
+	here:	#fff,
+	hover:	#fff,
+	active:	#fff,
+);
+
+$cardinal: #333;
+$grays: (
+	hi:		$gray,
+	mid:	$gray + $cardinal,
+	lo:		$gray + ($cardinal * 2),
+);
+
+//$infos: $gsc;
+$infos: map-merge($ntc, $gsc);
+
+$main_col: #90B44B;
+$ui_col: #09f;
+$hyp_col: #09f;
+$pale: lighten($main_col, 45%);
+$thickr: darken($main_col, 15%);
+
+
+
+// Mixins
+
+@mixin boom($dir: down, $pseudo: after, $magni: 100%) {		// Boomerang - the angles whitch directs some direction.
+}
+
+@mixin borda($sides...) {
+//	$_sides: if($sides == null, all, $sides);
+	@if length($sides) == 0 {
+		$sides: all;
+	}
+	@each $side in $sides {
+		$suf: if($side == all, null, -#{$side});
+		border#{$suf}: map-get($grays, mid) thin solid;
+	}
+}
+
+@mixin bg2txt($bg) {
+	color: ebonIvo($bg);
+	background: $bg;
+}
+
+@mixin control() {
+	-webkit-appearance: none;
+	font-size: 100%;
+	line-height: 110%;
+	border: $col_mono_mid 1px solid;
+	border-radius: 6px;
+	height: 44px;
+	padding: .75em;
+}
+
+@mixin breaker() {
+	clear: both;
+	display: block;
+	content: "";
+}
+
+// Funks
+
+@function ebonIvo($col) {
+	@return if(lightness($col) > 55%, #000, #fff); 
+}

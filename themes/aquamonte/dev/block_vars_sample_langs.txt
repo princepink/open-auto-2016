@@ -1,0 +1,150 @@
+
+Array
+(
+    [elements] => Array
+        (
+            [#markup] => <ul class="language-switcher-locale-url"><li class="ja first active"><a href="/" class="language-link active" xml:lang="ja">日本語</a></li>
+<li class="en"><a href="/en" class="language-link" xml:lang="en">English</a></li>
+<li class="ko"><a href="/ko" class="language-link" xml:lang="ko">한국어</a></li>
+<li class="zh-hant"><a href="/zh-hant" class="language-link" xml:lang="zh-hant">繁體中文</a></li>
+<li class="zh-hans"><a href="/zh-hans" class="language-link" xml:lang="zh-hans">简体中文</a></li>
+<li class="pt-br last"><a href="/pt-br" class="language-link" xml:lang="pt-br">Português</a></li>
+</ul>
+            [#contextual_links] => Array
+                (
+                    [block] => Array
+                        (
+                            [0] => admin/structure/block/manage
+                            [1] => Array
+                                (
+                                    [0] => locale
+                                    [1] => language
+                                )
+
+                        )
+
+                )
+
+            [#block] => stdClass Object
+                (
+                    [bid] => 27
+                    [module] => locale
+                    [delta] => language
+                    [theme] => aquamonte
+                    [status] => 1
+                    [weight] => 0
+                    [region] => header
+                    [custom] => 0
+                    [visibility] => 0
+                    [pages] => 
+                    [title] => 
+                    [cache] => -1
+                    [i18n_mode] => 0
+                    [subject] => 言語
+                )
+
+            [#weight] => 1
+            [#theme_wrappers] => Array
+                (
+                    [0] => block
+                )
+
+            [#type] => markup
+            [#pre_render] => Array
+                (
+                    [0] => drupal_pre_render_markup
+                    [1] => ctools_dependent_pre_render
+                )
+
+            [#children] => <ul class="language-switcher-locale-url"><li class="ja first active"><a href="/" class="language-link active" xml:lang="ja">日本語</a></li>
+<li class="en"><a href="/en" class="language-link" xml:lang="en">English</a></li>
+<li class="ko"><a href="/ko" class="language-link" xml:lang="ko">한국어</a></li>
+<li class="zh-hant"><a href="/zh-hant" class="language-link" xml:lang="zh-hant">繁體中文</a></li>
+<li class="zh-hans"><a href="/zh-hans" class="language-link" xml:lang="zh-hans">简体中文</a></li>
+<li class="pt-br last"><a href="/pt-br" class="language-link" xml:lang="pt-br">Português</a></li>
+</ul>
+        )
+
+    [theme_hook_original] => block
+    [theme_hook_suggestions] => Array
+        (
+            [0] => block__header
+            [1] => block__locale
+            [2] => block__locale__language
+        )
+
+    [zebra] => odd
+    [id] => 1
+    [directory] => profiles/openauto/themes/aquamonte
+    [classes_array] => Array
+        (
+            [0] => block
+            [1] => block-locale
+        )
+
+    [attributes_array] => Array
+        (
+        )
+
+    [title_attributes_array] => Array
+        (
+        )
+
+    [content_attributes_array] => Array
+        (
+        )
+
+    [title_prefix] => Array
+        (
+        )
+
+    [title_suffix] => Array
+        (
+        )
+
+    [user] => stdClass Object
+        (
+            [uid] => 0
+            [hostname] => 127.0.0.1
+            [roles] => Array
+                (
+                    [1] => anonymous user
+                )
+
+            [cache] => 0
+        )
+
+    [db_is_active] => 1
+    [is_admin] => 
+    [logged_in] => 
+    [is_front] => 1
+    [block] => stdClass Object
+        (
+            [bid] => 27
+            [module] => locale
+            [delta] => language
+            [theme] => aquamonte
+            [status] => 1
+            [weight] => 0
+            [region] => header
+            [custom] => 0
+            [visibility] => 0
+            [pages] => 
+            [title] => 
+            [cache] => -1
+            [i18n_mode] => 0
+            [subject] => 言語
+        )
+
+    [block_zebra] => odd
+    [block_id] => 1
+    [content] => <ul class="language-switcher-locale-url"><li class="ja first active"><a href="/" class="language-link active" xml:lang="ja">日本語</a></li>
+<li class="en"><a href="/en" class="language-link" xml:lang="en">English</a></li>
+<li class="ko"><a href="/ko" class="language-link" xml:lang="ko">한국어</a></li>
+<li class="zh-hant"><a href="/zh-hant" class="language-link" xml:lang="zh-hant">繁體中文</a></li>
+<li class="zh-hans"><a href="/zh-hans" class="language-link" xml:lang="zh-hans">简体中文</a></li>
+<li class="pt-br last"><a href="/pt-br" class="language-link" xml:lang="pt-br">Português</a></li>
+</ul>
+    [block_html_id] => block-locale-language
+    [am_path] => profiles/openauto/themes/aquamonte
+)

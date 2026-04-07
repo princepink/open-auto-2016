@@ -1,0 +1,21 @@
+name = OA Write
+description = Totally builds around text formating and editor specifications.
+core = 7.x
+version =	0.9.10
+package = OpenAuto
+; configure = admin/openauto
+; required = TRUE
+
+
+; Project
+
+dependencies[] = oabas
+
+
+; Core
+
+dependencies[] = filter
+
+; Contrib
+
+dependencies[] = features

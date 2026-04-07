@@ -1,0 +1,29 @@
+<?php
+
+/**
+ * Implements hook_install().
+ */
+function oanav_install() {
+	$oanav = new OaNav();
+	$oanav->inst();
+#	variable_set('oanav_scenes_pages', '<front>');
+}
+
+/**
+ * Implements hook_enable().
+ */
+function oanav_enable() {
+}
+
+/**
+ * Implements hook_disable().
+ */
+function oanav_disable() {
+}
+
+/**
+ * Implements hook_uninstall().
+ */
+function oanav_uninstall() {
+}
+?>

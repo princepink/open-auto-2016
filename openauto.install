@@ -1,0 +1,92 @@
+<?php
+/**
+ * Impelements hook_install().
+ */
+function openauto_install() {
+	// Theming
+	$oa = new OpenAuto();
+	$f_themes = $oa->basis['themes']['fronts'];
+	$a_themes = $oa->basis['themes']['admins'];
+	$themes = array(
+	#	'theme_default' => $f_themes['classic'],
+		'theme_default' => $f_themes['advanced'],
+		'admin_theme' => $a_themes['admin'],
+		// belows don't need to be set in variables, so they will have numeric keys.
+	#	$f_themes['advanced'],
+		$f_themes['classic'],
+		$f_themes['base'],
+		$a_themes['base'],
+	);
+	theme_enable($themes);
+	foreach ($themes as $var => $theme) {
+		if (!is_numeric($var)) {
+			variable_set($var, $theme);
+		}
+	}
+	// kill default
+	theme_disable(array('bartik'));
+	// Use the administration theme when editing or creating content
+	variable_set('node_admin_theme', 1);
+	
+// Customizes from Standard
+	// Enable default permissions for system roles.
+#	$filtered_html_permission = filter_permission_name($filtered_html_format);
+#	user_role_grant_permissions(DRUPAL_ANONYMOUS_RID, array('access content', 'access comments', $filtered_html_permission));
+#	user_role_grant_permissions(DRUPAL_AUTHENTICATED_RID, array('access content', 'access comments', 'post comments', 'skip comment approval', $filtered_html_permission));
+	user_role_grant_permissions(DRUPAL_ANONYMOUS_RID, array('access content'));
+	user_role_grant_permissions(DRUPAL_AUTHENTICATED_RID, array('access content'));
+	
+	// Create a default role for site administrators, with all available permissions assigned.
+	$admin_role = new stdClass();
+	$admin_role->name = 'administrator';
+	$admin_role->weight = 2;
+	user_role_save($admin_role);
+	user_role_grant_permissions($admin_role->rid, array_keys(module_invoke_all('permission')));
+	// Set this as the administrator role.
+	variable_set('user_admin_role', $admin_role->rid);
+	
+	// Assign user 1 the "administrator" role.
+/*
+	db_insert('users_roles')
+	->fields(array('uid' => 1, 'rid' => $admin_role->rid))
+	->execute();
+*/
+
+	// add input text format
+	$full_html_format = array(
+		'format' => 'full_html',
+		'name' => 'Full HTML',
+		'weight' => 1,
+		'filters' => array(
+			// URL filter.
+			'filter_url' => array(
+				'weight' => 0,
+				'status' => 1,
+			),
+			// Line break filter.
+			'filter_autop' => array(
+				'weight' => 1,
+				'status' => 1,
+			),
+			// HTML corrector filter.
+			'filter_htmlcorrector' => array(
+				'weight' => 10,
+				'status' => 1,
+			),
+		),
+	);
+	$full_html_format = (object) $full_html_format;
+	filter_format_save($full_html_format);
+
+	$pro_html_format = array(
+		'format' => 'pro_html',
+		'name' => 'Pro HTML',
+		'weight' => 11,
+		'filters' => array(),
+	);
+	$pro_html_format = (object) $pro_html_format;
+	filter_format_save($pro_html_format);
+
+}
+
+?>

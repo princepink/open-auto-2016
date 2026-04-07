@@ -1,0 +1,32 @@
+<?php
+
+/**
+ * Implements hook_install().
+ */
+function oabas_install() {
+	$oa = new OpenAuto();
+	$oa->inst();
+}
+
+/**
+ * Implements hook_enable().
+ */
+function oabas_enable() {
+#	$oa = new OpenAuto();
+	_oabas_set_noaliases();
+#	$oa->blocks_pumper(OpenAuto::PIN);
+#	$oa->blocks_pumper('search');
+}
+
+/**
+ * Implements hook_disable().
+ */
+function oabas_disable() {
+}
+
+/**
+ * Implements hook_uninstall().
+ */
+function oabas_uninstall() {
+}
+?>

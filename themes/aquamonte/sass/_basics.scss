@@ -1,0 +1,180 @@
+body {
+	font-size: $unit;
+	&.smaller {
+		font-size: $unit - 2;
+	}
+	&.larger {
+		font-size: $unit + 2;
+	}
+}
+
+p {
+	margin: .5em 0;
+	padding: 0;
+	line-height: 1.5em;
+}
+
+a {
+//	color: darken($hyp_col, 10%);
+	color: desaturate($hyp_col, 25%);
+}
+
+section p {
+	line-height: 1.75em;
+}
+
+article {
+	header {
+		margin-bottom: $unit * 2;
+		h1 {
+			margin-bottom: .25em;
+		}
+	}
+	section, footer {
+		margin-top: $unit * 2;
+	}
+}
+
+address {
+	font-style: normal;
+}
+
+/**
+ *	headings
+ */
+article {
+	@for $i from 1 through 6 {
+		h#{$i} {
+			font-weight: 400;
+			text-rendering: optimizeLegibility;
+			margin-top: 1.5em;
+			margin-bottom: 1em;
+			padding: 0 0 .1em;
+			&:first-child {		// not only article but any can be parent
+				margin-top: 0;
+			}
+			a {
+				text-decoration: none;
+			}
+		}
+	}
+}
+
+/*
+@for $i from 1 through 6 {
+	h#{$i} {
+		line-height: 110%;
+	}
+}
+*/
+
+h1 {
+	font-size: 200%;
+}
+h2 {
+	font-size: 175%;
+}
+h3 {
+	font-size: 150%;
+}
+h4 {
+	font-size: 125%;
+}
+h5 {
+	font-size: 110%;
+}
+h6 {
+	font-size: 100%;
+}
+
+ul, ol {
+	margin: 1em 0 1em 2em;
+}
+li {
+	margin: .5em 0;
+	a {
+		text-decoration: none;
+	}
+}
+ol {
+	ol {
+		list-style-type: lower-roman;
+		ol {
+			list-style-type: lower-alpha;
+		}
+	}
+}
+dl {
+	margin: 1em 0;
+	dt, dd {
+		margin: .5em 0;
+	}
+	dt::after {
+		content: ":";
+	}
+	dd {
+		color: map-get($grays, hi);
+		font-size: 85%;
+		margin-left: 2em;
+	}
+}
+
+
+section img {
+	max-width: 100%;
+	height: auto;
+}
+nav {
+	> ul, > ol {
+		list-style-type: none;
+		margin: 0;
+		li {
+			margin: 0;
+		}
+	}
+}
+
+figcaption {
+	font-size: 85%;
+}
+
+table {
+	width: 100%;
+	box-sizing: border-box;
+	th, td {
+		padding: 1em .5em;
+		font-weight: 300;
+		box-sizing: border-box;
+	}
+	thead {
+		th, td {
+			border-bottom: map-get($grays, mid) 2px solid;
+		}
+	}
+}
+
+:before, :after {
+	font-family: $icon;
+}
+
+button {
+	border: none;
+	background: map-get($grays, mid);
+	cursor: pointer;
+	margin: $unit / 4;
+	padding: 1em 2em;
+	&:hover {
+		opacity: .85;
+	}
+	&[disabled] {
+		opacity: .5;
+	}
+	&[type=submit] {
+		color: ebonIvo($inter);
+		background: $inter;
+	}
+}
+
+input, select, textarea {
+	font-size: $unit;
+}

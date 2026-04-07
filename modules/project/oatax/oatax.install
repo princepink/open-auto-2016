@@ -1,0 +1,39 @@
+<?php
+/**
+ * Implements hook_install().
+ */
+function oatax_install() {
+	$oatax = new OaTax();
+	$oatax->inst();
+#	_oatax();
+}
+
+/**
+ * Implements hook_enable().
+ */
+function oatax_enable() {
+#	_oatax();
+}
+
+/**
+ * Implements hook_disable().
+ */
+function oatax_disable() {
+/*
+	$taxes = _oa_get_ini(__DIR__, 'taxonomies');
+	foreach ($taxes as $tax) {
+		$_voc = taxonomy_vocabulary_machine_name_load($tax);
+		if ($_voc) {
+			taxonomy_vocabulary_delete($_voc->vid);
+		}
+	}
+	taxonomy_terms_static_reset();
+*/
+}
+
+/**
+ * Implements hook_uninstall().
+ */
+function oatax_uninstall() {
+}
+?>

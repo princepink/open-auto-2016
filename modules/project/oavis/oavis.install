@@ -1,0 +1,27 @@
+<?php
+
+/**
+ * Implements hook_install().
+ */
+function oavis_install() {
+}
+
+/**
+ * Implements hook_enable().
+ */
+function oavis_enable() {
+}
+
+/**
+ * Implements hook_disable().
+ */
+function oavis_disable() {
+}
+
+/**
+ * Implements hook_uninstall().
+ */
+function oavis_uninstall() {
+}
+
+?>

@@ -1,0 +1,47 @@
+<?php
+/**
+ * developer's links
+ */
+function _get_shorty() {
+	$shorty = new stdClass();
+	$shorty->title = 'Sandee';
+	$shorty->links = array(
+		array(
+			'link_path' => 'admin/modules#edit-modules-openauto',
+			'link_title' => 'OpenAuto modules',
+	#		'weight' => 0,
+		),
+	);
+	return $shorty;
+}
+/*
+function hoge() {
+	return 'hoge';
+}
+*/
+
+/**
+ * Immplements hook_install().
+ */
+function oasand_install() {
+}
+
+/**
+ * Immplements hook_uninstall().
+ */
+function oasand_uninstall() {
+}
+
+/**
+ * Immplements hook_enable().
+ */
+function oasand_enable() {
+#	locale_system_update(array('oasand'));
+}
+
+/**
+ * Immplements hook_disable().
+ */
+function oasand_disable() {
+}
+?>

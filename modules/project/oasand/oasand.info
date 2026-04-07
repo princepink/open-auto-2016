@@ -1,0 +1,9 @@
+name = OA Sandra
+description = A sandbox for OpenAuto.
+core = 7.x
+version =	0.9.10
+package = OpenAuto
+dependencies[] = oabas
+; dependencies[] = node
+configure = admin/openauto/oasand
+; required = TRUE

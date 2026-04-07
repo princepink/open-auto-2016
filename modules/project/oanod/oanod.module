@@ -1,0 +1,209 @@
+<?php
+
+/**
+ * Implements hook_node_info().
+ *
+ * Resisters node types.
+ */
+function oanod_node_info() {
+	$oanod = new OaNod();
+	$types = array();
+	$ini = $oanod->ini;
+	$_types = $oanod->types();
+	$_descs = $ini['descriptions'];
+	$labels = $ini['labels']['_types'];
+	foreach ($_types as $_mn) {
+		$types[$_mn] = array(
+			'name' => isset($labels[$_mn]) ? $labels[$_mn] : $_mn,
+			'base' => 'oanod',
+			'title_label' => t('Title'),		// refine core default Title label to be translatable.
+		#	'description' => isset($_descs[$_mn]['ja']) ? $_descs[$_mn]['ja'] : '',
+		);
+	}
+	return $types;
+}
+
+/**
+ * Implements hook_node_view().
+ *
+function oanod_node_view($node, $view_mode, $langcode) {
+	if ($view_mode == 'teaser') {
+	#	$output = field_view_field('node', $node, 'body');
+		$field = field_get_items('node', $node, 'body');
+		$output = field_view_value('node', $node, 'body', $field[$delta]);
+		print_r($output);
+	}
+}*/
+
+/**
+ * Implements hook_node_presave().
+ *
+function oanod_node_presave($node) {
+	$oanod = new OaNod();
+	if ($node->language == $oanod->lang_def) {
+		$body_text = $oanod->ini['dummies']['body'][$node->language];
+		$node->body['und'][0]['value'] = $body_text;
+		$node->body['und'][0]['summary'] = '';
+		$node->body['und'][0]['format'] = 'plain_text';
+/*
+		$node->body[$node->language][0]['value'] = $body_text;
+		$node->body[$node->language][0]['summary'] = text_summary($body_text);
+		$node->body[$node->language][0]['format'] = 'plain_text';
+*//*
+	}
+}*/
+
+/**
+ * Implements hook_form().
+ *
+ * Enables node content edit form.
+ */
+function oanod_form($node, $form_state) {
+	return node_content_form($node, $form_state);
+}
+
+/**
+ * Implements hook_node_type_insert().
+ *
+ * Refines node types settings.
+ */
+function oanod_node_type_insert() {
+	node_types_rebuild();
+	$types = node_type_get_types();
+	foreach ($types as $type => $type_obj) {
+		$opts = array(
+			'status',		// public
+	#		'promote',		// display in toppage
+		);
+		switch ($type) {
+			case 'news':
+				$opts[] = 'promote';
+				break;
+			default:
+				break;
+		}
+		if ($type_obj->base == 'oanod') {
+			// add bodys to OpenAuto oriented node types.
+			node_add_body_field($type_obj);
+			// reset options
+			variable_set("node_options_$type", $opts);
+		}
+	}
+	// globalization
+	if (module_exists('oaglo')) {
+		_oaglo_entrans_nodes();
+	}
+}
+
+/**
+ * Implements hook_field_info_alter().
+ *
+function oanod_field_info_alter(&$info) {
+	if (isset($info['body'])) {
+		$info['body']['und'][0]['label'] = '本文';
+	}
+}*/
+
+/**
+ * Implements hook_form_alter().
+ */
+function oanod_form_alter(&$form, $form_state, $form_id) {
+	// refine core default Body label to be translatable.
+	if (isset($form['body'])) {
+	    $form['body']['und'][0]['#title'] = t('Body');
+	}
+}
+
+/**
+ * Implements hook_menu_alter().
+ */
+function oanod_menu_alter(&$items) {
+	$oanod = new OaNod();
+	// Reorders Node add list of links. (default is alphabetical)
+	$types = $oanod->types();
+	$i = -10;
+	// The weights depend on listed order in the .ini file.
+	foreach ($types as $mn) {
+		$items['node/add/' . $mn]['weight'] = $i++;
+	}
+}
+
+/**
+ * Implements hook_ctools_plugin_api().
+ */
+function oanod_ctools_plugin_api($module = NULL, $api = NULL) {
+	// fire to use field_group api
+	if ($module == 'field_group' && $api == 'field_group') {
+		return array('version' => 1);
+	}
+}
+
+/**
+ * Implements hook_field_group_info().
+ *
+ * @require field_group API
+ */
+function oanod_field_group_info() {
+	$field_groups = array();
+	$oanod = new OaNod();
+	$ini = $oanod->ini;
+	$node_types = $oanod->types();
+
+	$gp_nice = 'statements';
+	$group_name = "group_$gp_nice";
+
+	$defaults = array(
+		'disabled' => false,
+		'api_version' => 1,
+		'group_name' => $group_name,
+		'entity_type' => 'node',
+		'mode' => 'form',
+		'data' => array(
+			'label' => $ini['labels']['_groups'][$gp_nice],
+			'weight' => 0,
+			'format_type' => 'fieldset',
+			'format_settings' => array(
+				'formatter' => 'collapsible',
+				'instance_settings' => array(
+					'description' => '',
+					'classes' => 'oa-node-statements',
+					'required_fields' => 0,
+				#	'id' => '',
+				),
+			),
+		),
+	);
+
+	foreach ($node_types as $node_type) {
+		$group = $defaults;
+		$g_id = "$group_name|node|$node_type|form";
+		$group['identifier'] = $g_id;
+		$group['bundle'] = $node_type;
+		$kids = isset($ini[$node_type]['fields']) ? $ini[$node_type]['fields'] : array();
+		foreach ($kids as $kid) {
+			if ($kid == 'important') {
+				continue;
+			}
+			$group['data']['children'][] = "field_$kid";
+		}
+		$field_groups[$g_id] = (object) $group;
+	}
+
+	return $field_groups;
+}
+
+function oanod_form_node_type_form_alter(&$form, &$form_state) {
+#	print_r($form);
+}
+
+/*
+function oanod_field_display_node_alter(&$display, $context) {
+  // Leave field labels out of the search index.
+  if ($context['view_mode'] == 'teaser') {
+  	print_r($display);
+  	echo 'hoo';
+  	print_r($context);
+  }
+}
+*/
+?>

@@ -1,0 +1,16 @@
+name = OA Base
+description = Standardise autonomous website based on WG 1.0J.
+core = 7.x
+version =	0.9.10
+package = OpenAuto
+configure = admin/openauto
+; required = TRUE
+
+; Class
+
+files[] = oabas.inc
+
+; Core
+
+dependencies[] = system
+; dependencies[] = node

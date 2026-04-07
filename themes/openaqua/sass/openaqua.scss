@@ -1,0 +1,216 @@
+@charset "UTF-8";
+
+@import "compass";
+
+@import "../../aquamonte/sass/_preservers";		// static values
+@import "../../aquamonte/sass/_reservers";		// variables and mixins
+
+#detector {
+	h2 {
+		border: none;
+	}
+}
+
+body.front {
+	#sider {
+		min-height: inherit;
+	}
+}
+
+// for smallest screens
+@media (max-width: $lesser - 1) {
+
+	#gna {
+		ul.navigators {
+			li {
+				margin: 0;
+				a {
+					display: block;
+					color: map-get($grays, lo);
+					text-align: center;
+					padding: 1em;
+				}
+			}
+		}
+	}
+
+//[EOM] Smallest
+}
+
+// for smaller screens
+@media (min-width: $lesser) {
+
+	body.openaqua {
+		#crown {
+			> .liner:first-child {
+				&:after {
+					display: block;
+					content: "";
+					clear: both;
+				}
+				#brand {
+					float: left;
+					width: 40%;
+				}
+				.region {
+					float: right;
+					width: 60%;
+				}
+			}
+		}
+		.region-header-1 {
+			display: flex;
+			justify-content: space-between;
+		//	text-align: right;
+			#diver,
+			#magnifier, 
+			#lingo {
+		//		display: inline-block;
+			}
+		}
+	}
+
+	body.front {
+		.region-expander {
+			position: relative;
+	//		height: $unit * 20;
+/*
+			#detector {
+				position: absolute;
+				top: 0;
+				left: 0;
+				width: 100%;
+				height: inherit;
+//				height: $unit * 20;
+				.container-inline {
+					margin-top: $unit * 8;
+				}
+				&.detective {
+					background: rgba(255,255,255,.32);
+					.container-inline {
+						box-shadow: 0 0 0 $unit rgba(0,0,0,.32);
+					}
+				}
+			}
+*/
+		}
+	}
+
+/*
+	.region-expander {
+		background: $pale;
+	}
+*/
+
+	#crown {
+		border-bottom: $main_col 1px solid;
+	}
+
+	#lingo {
+		position: static;
+		width: 40%;
+		& > .doubler {
+			top: 0;
+		}
+	}
+
+	#diver {
+		margin: 0 2em 1em 0;
+		padding: 0;
+	}
+
+/*
+	#detector {
+		text-align: center;
+		.container-inline {
+	//		max-width: 80%;
+			width: $grand * .5;
+			margin: 0 auto;
+			input[type=search] {
+				width: $grand * .425;
+			}
+			input[type=submit] {
+				width: $grand * .075;
+			}
+		}
+		form {
+			padding: $unit 0;
+		}
+	}
+*/
+
+	#gna {
+		text-align: center;
+		ul.navigators {
+			li {
+				display: inline-block;
+				font-size: 110%;
+				border-bottom: lighten($main_col, 25%) 2px solid;
+				margin: 0 $unit;
+				padding: 0 0 $unit / 4;
+				a {
+					color: map-get($grays, hi);
+				}
+				&.track {
+					border-color: $main_col;
+				}
+			}
+		}
+	}
+
+	#detector {
+		margin: 1em 0;
+		#keyvis & {
+			margin: 0 auto;
+			&.detective form {
+				background: rgba(#000, .32);
+			}
+			form {
+				padding-top: $unit * 8;
+				height: inherit;
+				box-sizing: border-box;
+			}
+		}
+		form {
+			.container-inline {
+				input {
+					&[type=search] {
+						width: 50%;
+					}
+				}
+			}
+		}
+	}
+
+	body.front {
+		.region-content {
+			columns: auto 2;
+//			-webkit-column-count: 2;
+//			-webkit-column-width: auto;
+			column-gap: $unit * 2;
+			column-fill: auto;
+			> .block {
+				break-inside: avoid;
+			}
+		}
+	}
+
+	#content {
+		#scenes {
+			ul.navigators {
+				justify-content: flex-start;
+				li {
+					width: 24%;
+					margin: $unit * .25 .5%;
+				}
+			}
+		}
+	}
+
+//[EOM] Smaller
+}
+
+// for wider screens
+@media (min-width: $grand) {
+//[EOM] Wider
+}

@@ -1,0 +1,173 @@
+/**
+ *	Responsories
+ */
+
+// for smallest screens
+@media (max-width: $lesser - 1) {
+//	@import "_lane";
+	table.formula {
+		th, td {
+			display: block;
+		}
+	}
+	article, #container {
+		section > * {
+			padding-left: $unit / 2;
+			padding-right: $unit / 2;
+		}
+		section > section {
+			padding-left: 0;
+			padding-right: 0;
+		}
+	}
+	.panel {
+		margin-left: $unit / 2;
+		margin-right: $unit / 2;
+	}
+	#sitetitle {
+		text-align: center;
+		font-size: 110%;
+	}
+	#linga {
+		label {
+			span, select {
+				display: none;
+			}
+			&::after {
+				display: none;
+			}
+			&::before {
+				content: "\f0ac";
+				font-size: 200%;
+			}
+		}
+	}
+/*
+	#crumber {
+		display: none;
+	}
+*/
+	label[for=drawer] {
+		display: block;
+	}
+	#crown, #tanker, #booty, #gnb {
+		transition: all $trans;
+	}
+	#crown {
+		position: static;
+		.continental:first-child {
+			height: auto;
+		}
+	}
+	#tanker, #booty {
+		position: relative;
+	}
+	#gnb {
+		position: fixed;
+		visibility: hidden;
+		top: 0;
+		right: 0;
+		width: 100%;
+		height: 100%;
+		background: rgba(0,0,0,.45);
+		z-index: 10;
+		opacity: 0;
+		> ul {
+			position: absolute;
+			right: -15em;
+			width: 15em;
+			transition: all $trans;
+			ul {
+				display: none;
+			}
+		}
+	}
+	#drawer:checked {
+		& ~ * {
+			margin-left: -15em;
+			margin-right: 15em;
+		}
+		& ~ header > #gnb {
+			visibility: visible;
+			opacity: 1;
+			> ul {
+				right: 0;
+			}
+		}
+	}
+}
+
+// for smaller screens
+@media (min-width: $lesser) {
+//	@import "_avenue";
+	#crown {
+//		position: relative;
+		padding: $unit * .5 0;
+	}
+
+	.continental {
+		display: flex;
+		display: -ms-flex;
+		#container, #sider {
+			box-sizing: border-box;
+		}
+		#container {
+			width: 66.67%;
+			padding-right: $unit;
+		}
+		#sider {
+			width: 33.33%;
+			padding-left: $unit / 2;
+		}
+	}
+
+	#gnc, #gnb {
+		> ul {
+			display: table;
+			position: relative;
+			height: $unit * 3;
+			> li {
+				display: table-cell;
+				text-align: center;
+				> a {
+				}
+				> ul {
+					position: absolute;
+					visibility: hidden;
+					text-align: left;
+					top: $unit * 3;
+					left: 0;
+					width: 100%;
+					margin: 0;
+					z-index: 1;
+					opacity: 0;
+					transition: all .5s ease-in-out;
+				}
+				&:hover > ul {
+					height: auto;
+					visibility: visible;
+					opacity: .88;
+				}
+			}
+		}
+	}
+
+	#brand {
+		background: transparent;
+		height: auto;
+	}
+
+	#magnifier, #diver {
+		display: block;
+	}
+
+//[EOM]
+}
+
+// for wider screens
+@media (min-width: $grand) {
+//	@import "_boulevard";
+	.liner {
+		width: $grand;
+	}
+}

@@ -1,0 +1,17 @@
+name = OA Visuals
+description = Builds blocks and views for OpenAuto.
+core = 7.x
+version =	0.9.10
+package = OpenAuto
+; configure = admin/openauto
+; required = TRUE
+
+; Requires
+
+dependencies[] = oabas
+dependencies[] = block
+dependencies[] = views
+
+; Class
+
+files[] = oavis.inc

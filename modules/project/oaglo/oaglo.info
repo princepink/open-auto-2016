@@ -1,0 +1,30 @@
+name = OA Globe
+description = Totally globalizer. Translates every fixed strings by OpenAuto, makes entities creating by the scheme of OpenAuto translatable in multilingual to publish this site internationalized, and localizes core system for OpenAuto relevantly.  
+core = 7.x
+version =	0.9.10
+package = OpenAuto
+; configure = admin/openauto
+; required = TRUE
+
+files[] = oaglo.inc
+
+; Project
+
+dependencies[] = oabas
+
+; Core
+
+dependencies[] = locale
+
+; Contrib
+
+dependencies[] = l10n_update
+dependencies[] = i18n
+dependencies[] = i18n_node
+dependencies[] = i18n_taxonomy
+dependencies[] = i18n_menu
+dependencies[] = i18n_block
+dependencies[] = i18n_variable
+;	dependencies[] = i18n_field
+dependencies[] = i18n_select
+dependencies[] = i18nviews

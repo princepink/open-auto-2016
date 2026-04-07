@@ -1,0 +1,13 @@
+name = OA Nodes
+description = Builds node types for OpenAuto.
+core = 7.x
+version =	0.9.10
+package = OpenAuto
+dependencies[] = oabas
+dependencies[] = oatax
+dependencies[] = field
+dependencies[] = node
+; configure = admin/openauto
+; required = TRUE
+
+files[] = oanod.inc

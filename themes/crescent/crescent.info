@@ -1,0 +1,38 @@
+;	CAUTION !!!
+;	This theme should not be used without OpenAuto profile.
+
+name = Crescent
+description = Classical theme for OpenAuto Project, based on AquaMonte.  Optimized to feature the specs of OA modules - standardized entities, powerful navigation systems, stable globalization, and more!
+core = 7.x
+version =	0.9.10
+base theme = aquamonte
+
+; Regions
+
+regions[header_1] = Header 1
+regions[header_2] = Header 2
+regions[expander] = Expander
+regions[content] = Content
+regions[sidebar] = Sidebar
+regions[mighty] = Mighty
+regions[footer_1] = Footer 1
+regions[footer_2] = Footer 2
+
+; Settings
+
+;	settings[default_logo] = 0
+;	settings[logo_path] = profiles/openauto/assets/logo.png
+;	settings[default_favicon] = 0
+;	settings[favicon_path] = profiles/openauto/assets/favicon.ico
+settings[oa_default_logo_smart] = 1
+settings[oa_default_keyvis] = 1
+;	settings[oa_keyvis_path] = profiles/openauto/assets/keyvis.jpg
+
+; Scripts
+
+;	scripts[] = scripts/crescent.js
+
+; Styles
+
+stylesheets[all][] = styles/crescent.css
+;	stylesheets[all][] = stylist.php

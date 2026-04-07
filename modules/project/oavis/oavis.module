@@ -1,0 +1,580 @@
+<?php
+
+/**
+ * Implements hook_menu().
+ * @by system.api.php
+ *
+function oavis_menu() {
+	$file = 'oavis.admin.inc';
+
+	$items['admin/openauto/themings'] = array(
+		'title' => '外観設定',
+		'page callback' => 'drupal_get_form',
+		'page arguments' => array('oavis_themings_form'),
+		'access arguments' => array(1),
+		'file' => $file,
+		'type' => MENU_LOCAL_TASK,
+	);
+
+	return $items;
+}*/
+
+/**
+ * Implements hook_theme().
+ *
+function oavis_theme($existing, $type, $front, $path) {
+	$oavis = new OaVis();
+	$front = variable_get('theme_default');
+	if (in_array($front, $oavis->themes)) {
+		if (theme_get_setting('oa_default_logo_smart', $front) && !theme_get_setting('oa_logo_smart', $front)) {
+			global $base_url;
+			$settings = variable_get('theme_' . $front . '_settings', array());
+			$front_path = drupal_get_path('theme', $front);
+			$default = $base_url . '/' . $front_path . '/logo_smart.png';
+			$settings['oa_logo_smart'] = $default;
+			variable_set('theme_' . $front . '_settings', $settings);
+		}
+	}
+}*/
+
+/**
+ * Implements hook_block_info().
+ *
+ * Presets project oriented blocks.
+ * Region for block can put this hook, but it runs thru all themes.
+ * On profile installation, caution message appears if theme has no region.
+ */
+function oavis_block_info() {
+	$oavis = new OaVis();
+	$_blocks = $oavis->ini['blocks'];
+	$_labels = $oavis->ini['labels']['_blocks'];
+	$_titles = $oavis->ini['subjects']['self'];
+	foreach ($_blocks as $_block) {
+		$label = $_labels[$_block];
+		$blocks[$_block] = array(
+			'info' => $label,
+			'cache' => DRUPAL_NO_CACHE,
+			'title' => isset($_titles[$_block]) ? $_titles[$_block] : '',
+		);
+		if ($_block == 'keyvis') {
+			$blocks[$_block]['visibility'] = BLOCK_VISIBILITY_LISTED;
+			$blocks[$_block]['pages'] = '<front>';
+		}
+	}
+	return $blocks;
+}
+
+/**
+ * Implements hook_block_view().
+ *
+ * This hook generates the contents of the blocks themselves.
+ * To display a block inserted by hook_block_info, define something here even it handled by exclusive way.
+ */
+function oavis_block_view($delta = '') {
+	$oavis = new OaVis();
+#	$_blocks = $oavis->ini['blocks'];
+	$_titles = $oavis->ini['subjects']['self'];
+	$block['subjects'] = isset($_titles[$delta]) ? $_titles[$delta] : '';
+	$block['content'] = 'OA Visuals Block Content';
+#	$block['content'] = $oavis->blocken($delta);
+	return $block;
+}
+
+/**
+ * Implements hook_block_view_alter().
+ */
+function oavis_block_view_alter(&$data, $block) {
+	switch ($block->module) {
+		case 'oavis':
+			// to pass useful $block, set content via this _block_view_alter (not via _block_view)
+			$oavis = new OaVis();
+			$data['content'] = $oavis->brookline($block);
+			break;
+		case 'locale':
+			if ($block->delta == 'language') {
+				$data['content'] = str_replace('ul class="', 'ul class="bottle ', $data['content']);		// this is tricky - but D7 has no proper way to access #attributes of $content under $block.
+			}
+			break;
+		case 'system':
+			// make term archive including children
+			if ($block->delta == 'main' && isset($data['content']['term_heading'])) {		// filter taxonomy-term block
+				$_tid = $data['content']['term_heading']['term']['#term']->tid;
+				$children = taxonomy_get_children($_tid);
+				foreach ($children as $tid => $obj) {
+					$nids = taxonomy_select_nodes($tid);
+					foreach ($nids as $nid) {
+						$data['content']['nodes'][$nid] = node_view(node_load($nid), 'teaser');
+					}
+				}
+				if (!empty($data['content']['nodes'])) {
+					$data['content']['no_content'] = null;
+				}
+			}
+			break;
+		case 'views':
+			$view_name = str_replace('-block', '', $block->delta);
+			$view = views_get_view($view_name);
+			if (!is_object($view)) {
+				break;
+			}
+			$oanod = new OaNod();
+			$node_type = $view->base_table == 'node' ? $view->name : null;
+#			dpm($data);
+#			dsm($view);
+			if ($oanod->is_flow($node_type)) {
+		#		$view->oa_hoge = 'mage';
+				$data['oa_is_flow'] = true;
+			}
+	#		dsm($data);
+			break;
+	}
+
+}
+
+/**
+ * Implements hook_block_info_alter().
+ */
+function oavis_block_info_alter(&$blocks, $theme, $code_blocks) {
+#	dsm($code_blocks);
+/*
+    $blocks['apachesolr_search']['sort']['cache'] = DRUPAL_NO_CACHE;
+    $blocks['facetapi']['6MD2FwsKP1hzbU6U0TiKOrJpHmgAQmG8']['cache'] = DRUPAL_CACHE_PER_PAGE;
+*/
+	$oavis = new OaVis();
+/*
+	// set block conditions
+	if (module_exists('oanav')) {
+		$blocks['menu']['scenes']['pages'] = variable_get('oavis_scenes_pages', '<front>');
+	}
+*/
+
+	// set output conditions of Views blocks
+	$_node_types = node_type_get_types();
+	$node_types = array_keys($_node_types);
+	foreach ($node_types as $node_type) {
+		$delta = $node_type . '-block';
+		$var_pre = "views_{$node_type}_block";
+		if (isset($blocks['views'][$delta]) && $node_type != 'urgency') {
+		#	dsm($blocks['views'][$delta]);
+			$blocks['views'][$delta]['pages'] = variable_get($var_pre . '_pages', '<front>');
+			$blocks['views'][$delta]['visibility'] = variable_get($var_pre . '_visibility', BLOCK_VISIBILITY_LISTED);
+		#	$blocks['views'][$delta]['classes_array'] = 'mage';
+		}
+	}
+
+	// set block titles for language default
+	$_blocks = $oavis->blocks;
+	$subjects = $oavis->subjects();
+	foreach ($_blocks as $key) {
+		$keys = explode(':', $key);
+		$module = $keys[0];
+		$delta = $keys[1];
+		if (!isset($blocks[$module][$delta])) {
+			continue;
+		}
+		$subject = isset($subjects[$key]) ? $subjects[$key] : '<none>';
+#		if ($module == OaVis::PIN) {		// project oriental blocks are teated in hook_block_info().
+		if (in_array($module, $oavis->modules)) {		// project oriental blocks are teated in hook_block_info().
+			continue;
+		}
+		$var = 'oavis_' . $module . '_' . $delta . '_title';
+		$title = variable_get($var, $subject);
+		$blocks[$module][$delta]['title'] = $title;
+	}
+}
+
+
+/**
+ * Implements hook_block_view_MODULE_DELTA_alter().
+ *
+function oavis_block_view_system_main_alter(&$data, $block) {
+	print_r($data);
+}*/
+
+/**
+ * Implements hook_form_FORM_ID_alter().
+ */
+function oavis_form_block_admin_configure_alter(&$form, &$form_state, $form_id) {
+	$form['#submit'][] = '_oavis_block_submitter';
+}
+
+/**
+ * Implements hook_form_FORM_ID_alter().
+ */
+function oavis_form_search_block_form_alter(&$form, &$form_state, $form_id) {
+#	print_r($form);
+	$oavis = new OaVis();
+#	$block = search_block_view('form');
+#	$form['search_block_form']['#title'] = t('Search'); // Change the text on the label element
+#	$form['search_block_form']['#title_display'] = 'invisible'; // Toggle label visibilty
+#	$form['search_block_form']['#size'] = 40;  // define size of the textfield
+#	$form['search_block_form']['#default_value'] = t('Search'); // Set a default value for the textfield
+#	$form['actions']['submit']['#value'] = t('GO!'); // Change the text on the submit button
+#	$form['actions']['submit'] = array('#type' => 'image_button', '#src' => base_path() . path_to_theme() . '/images/search-button.png');
+	$form['search_block_form']['#attributes']['placeholder'] = $oavis->g('blocks:search:form:title');
+#	$form['search_block_form']['#type'] = 'search';		// this not work
+	$form['search_block_form']['#attributes']['type'] = 'search';		// using type of HTML5 in textfield enabled with hack in AquaMonte template.php
+	$form['#attributes']['class'][] = 'bottle';
+}
+
+/**
+ * Implements hook_views_api().
+ */
+function oavis_views_api($module = NULL, $api = NULL) {
+	return array("api" => "3.0");
+}
+
+/**
+ * Implements hook_views_default_views().
+ *
+ *	Each node type has the archives - Views Page and Views Block.
+ *	Settings of Views Page are common for every node types.
+ *	Views Block of a node type takes one of two setting patterns - Promote (default) or Sticky.
+ */
+function oavis_views_default_views() {
+	$export = array();
+	$oavis = new OaVis();
+	$oanod = new OaNod();
+
+	// prepare node types
+	$_types = $oanod->types();
+	$display_titles = $oavis->ini['labels']['_views'];
+	$excepts = array(
+		'general',
+	);
+	$sticks = array(
+		'urgency',
+	);
+
+	// prepare settings for view types (Page or Block)
+	$pagers = array(
+		'page' => array(
+			'type' => 'full',
+			'options' => array(
+				'items_per_page' => 20,
+			),
+		),
+		'block' => array(
+			'type' => 'some',
+		),
+	);
+	$article_ways = array(		// the way to provide articles into a list
+		'page' => 'node',		// this means displaying 'teaser' as default
+		'block' => 'fields',
+	);
+
+	// prepare options tables
+	$filters = array(
+		'status' => $oavis->tabler_views_node('status'),
+		'type' => $oavis->tabler_views_node('type'),
+		'language' => $oavis->tabler_views_node('language'),
+	);
+	$sorts = array(
+		'created' => $oavis->tabler_views_node('created'),
+	);
+	$fields = array(
+#		'created' => $oavis->tabler_views_node('created'),
+		'title' => $oavis->tabler_views_node('title'),
+	);
+
+	// set standard options
+	$filters['status']['value'] = 1;
+	$filters['status']['group'] = 1;
+	$filters['language']['value'] = array(
+		'***CURRENT_LANGUAGE***' => '***CURRENT_LANGUAGE***',
+	);
+
+	$sorts['created']['order'] = 'DESC';
+
+	$fields['title']['label'] = '';
+	$fields['title']['element_default_classes'] = false;
+
+	// prepare individual options
+	$flt_sticky = $oavis->tabler_views_node('sticky');
+	$flt_sticky['value'] = 1;
+	$flt_promote = $oavis->tabler_views_node('promote');
+	$flt_promote['value'] = 1;
+	$flt_language = $oavis->tabler_views_node('language');
+	$flt_language['value'] = array(
+		'***CURRENT_LANGUAGE***' => '***CURRENT_LANGUAGE***',
+	);
+
+	$fld_visage = $oavis->tabler_views_node('field_visage');
+	$fld_visage['label'] = '';
+	$fld_visage['element_default_classes'] = false;
+	$fld_visage['settings'] = array(
+		'image_style' => 'large',
+		'image_link' => 'content',
+	);
+
+	$fld_created = $oavis->tabler_views_node('created');
+	$fld_created['label'] = '';
+	$fld_created['element_default_classes'] = false;
+	$fld_created['date_format'] = 'short';
+	$fld_created['second_date_format'] = 'long';
+
+	$fld_services = $oavis->tabler_views_node('field_services');
+#	$fld_services['element_default_classes'] = false;
+#	$fld_services['element_type'] = 0;
+	$fld_services['hide_empty'] = true;
+
+	$fld_important = $oavis->tabler_views_node('field_important');
+	$fld_important['hide_empty'] = true;
+
+	// prepare Views Blocks option keys which takes defference from that of Views Pages
+	$anti_defaults = array(
+		'pager',
+		'style_plugin',
+		'style_options',
+		'row_plugin',
+		'row_options',
+		'fields',
+		'filter_groups',
+		'filters',
+	);
+
+	// build views
+	foreach ($_types as $_type) {
+		// lay down unqualifieds
+		if (in_array($_type, $excepts)) {
+			continue;
+		}
+		$node_type = node_type_load($_type);
+		if (!$node_type) {
+			continue;
+		}
+
+		// set orientals
+		$title = isset($display_titles[$_type]) ? $display_titles[$_type] : $node_type->name;
+		$filters['type']['value'] = array($_type => $_type);
+
+		// define view Master
+		$view = new view();
+		$view->name = $_type;
+		$view->description = '';
+		$view->base_table = 'node';
+		$view->human_name = sprintf($oavis->ini['formats']['views']['admin_title'], $node_type->name);
+		$view->core = 7;
+		$view->api_version = '3.0';
+		$view->disabled = FALSE;
+
+		// create view Master
+		$handler = $view->new_display('default', 'Master', 'default');
+
+		// define default options asin Master
+		$options = array(
+			'title' => $title,
+			'use_more' => true,
+			'use_more_always' => true,
+			'use_more_text' => $title . '一覧',
+			'pager' => $pagers['page'],
+			'row_plugin' => $article_ways['page'],
+			'sorts' => $sorts,		// (array)
+			'filters' => $filters,		// (array)
+		);
+		$handler->display->display_options += $options;
+
+		// create view Page
+		$handler = $view->new_display('page', 'Page', 'page');
+		$handler->display->display_options['defaults']['use_more'] = false;
+		$handler->display->display_options['path'] = $_type;
+
+		// create view Block
+		$handler = $view->new_display('block', 'Block', 'block');
+		$_fields = array();
+/*
+		if (!$oanod->is_flow($_type)) {
+			unset($fields['created']);
+		}
+*/
+		if (in_array('visage', $oanod->ini[$_type]['fields'])) {
+			$_fields['field_visage'] = $fld_visage;
+		}
+		if ($oanod->is_flow($_type)) {
+			$_fields['created'] = $fld_created;
+		}
+/*
+		if ($_type == 'news') {
+			$_fields['field_important'] = $fld_important;
+		}
+*/
+#		if (in_array('services', $oanod->ini[$_type]['fields'])) {
+#			$_fields['field_services'] = $fld_services;
+#		}
+		if (isset($oanod->ini['primals'][$_type])) {
+			$prime_tax = key($oanod->ini['primals'][$_type]);
+			$_fields['field_' . $prime_tax] = $oavis->tabler_views_node('field_' . $prime_tax);
+			$_fields['field_' . $prime_tax]['hide_empty'] = true;
+		}
+		$_fields = array_merge($_fields, $fields);
+		$options = array(
+			'pager' => $pagers['block'],
+			'row_plugin' => $article_ways['block'],
+			'row_options' => array(
+				'default_field_elements' => false,
+			),
+			'fields' => $_fields,		// (array)	must set if row_plugin is fields
+	#		'sorts' => $sorts,		// (array)
+			'filters' => $filters,		// (array)
+		);
+		foreach ($anti_defaults as $opt) {
+			$options['defaults'][$opt] = false;
+		}
+		if (in_array($_type, $sticks)) {
+			$options['filters']['sticky'] = $flt_sticky;
+			$options['pager']['type'] = 'none';		// overridden
+			$options['defaults']['use_more'] = false;
+		} else {
+			$options['filters']['promote'] = $flt_promote;
+			$options['pager']['options']['items_per_page'] = 10;
+		}
+		$handler->display->display_options = array_merge($handler->display->display_options, $options);
+
+		$export[$_type] = $view;
+	}
+	return $export;
+}
+
+/*
+function _oavis_views_default_views_x() {
+	$export = array();
+	$oavis = new OaVis();
+	$oanod = new OaNod();
+	$_types = $oanod->types();
+	$_labels = $oavis->ini['labels']['_views'];
+	$excepts = array(
+		'general',
+	);
+	$blocks = array(
+		'urgency',
+	);
+
+	// standardize
+	$pagers = array(
+		'page' => array(
+			'type' => 'full',
+			'options' => array(
+				'items_per_page' => 10,
+			),
+		),
+		'block' => array(
+			'type' => 'none',
+		),
+	);
+	$article_ways = array(		// the way to provide articles into a list
+		'page' => 'node',		// this setting's default displaying as 'teaser'
+		'block' => 'fields',
+	);
+	$fields = array(
+		'created' => $oavis->tabler_views_node('created'),
+		'title' => $oavis->tabler_views_node('title'),
+	);
+	$fields['created']['label'] = '';
+	$fields['created']['element_default_classes'] = false;
+	$fields['created']['date_format'] = 'short';
+	$fields['created']['second_date_format'] = 'long';
+	$fields['title']['label'] = '';
+	$fields['title']['element_default_classes'] = false;
+
+	$sorts = array(
+		'created' => $oavis->tabler_views_node('created'),
+	);
+	$sorts['created']['order'] = 'DESC';
+
+	$filters = array(
+		'status' => $oavis->tabler_views_node('status'),
+		'type' => $oavis->tabler_views_node('type'),
+	);
+	$filters['status']['value'] = 1;
+	$filters['status']['group'] = 1;
+
+	$flt_sticky = $oavis->tabler_views_node('sticky');
+	$flt_sticky['value'] = 1;
+	$flt_promote = $oavis->tabler_views_node('promote');
+	$flt_promote['value'] = 1;
+	$flt_language = $oavis->tabler_views_node('language');
+	$flt_language['value'] = array(
+		'***CURRENT_LANGUAGE***' => '***CURRENT_LANGUAGE***',
+	);
+
+	foreach ($_types as $_type) {
+		// lay down unqualifieds
+		if (in_array($_type, $excepts)) {
+			continue;
+		}
+		$node_type = node_type_load($_type);
+		if (!$node_type) {
+			continue;
+		}
+
+		// define which type
+		$view_type = 'page';
+		$is_block = false;
+		if (in_array($_type, $blocks)) {
+			$view_type = 'block';
+			$is_block = true;
+		}
+
+		// set orientals
+		$title = isset($_labels[$_type]) ? $_labels[$_type] : $node_type->name;
+		$filters['type']['value'] = array($_type => $_type);
+
+		$_filters = $filters; 
+		if ($_type == 'urgency') {
+			$_filters['sticky'] = $flt_sticky;
+		} else {
+		#	$_filters['promote'] = $flt_promote;
+			$_filters['language'] = $flt_language;
+		}
+
+		$options = array(
+			'title' => $title,
+			'pager' => $pagers[$view_type],
+			'row_plugin' => $article_ways[$view_type],
+			'sorts' => $sorts,		// (array)
+			'filters' => $_filters,		// (array)
+		);
+
+		if ($article_ways[$view_type] == 'fields') {
+			$options['fields'] = $fields;		// (array)	must set if row_plugin is fields
+			$options['row_options']['default_field_elements'] = false;
+		}
+
+		// create view
+		$view = new view();
+		$view->name = $_type;
+		$view->description = '';
+		$view->base_table = 'node';
+		$view->human_name = "OpenAuto $node_type->name 一覧";
+		$view->core = 7;
+		$view->api_version = '3.0';
+		$view->disabled = FALSE;
+		
+		$handler = $view->new_display('default', 'Master', 'default');
+		$handler->display->display_options += $options;
+		$handler = $view->new_display($view_type, ucfirst($view_type), $view_type);
+		if (!$is_block) {
+			$handler->display->display_options['path'] = $_type;
+			$handler = $view->new_display('block', 'Block', 'block');
+		}
+		$export[$_type] = $view;
+	}
+	return $export;
+}
+*/
+
+function _oavis_block_submitter($form, &$form_state) {
+	$oavis = new OaVis();
+	$module = $form['module']['#value'];
+	$delta = $form['delta']['#value'];
+	// keep refined pages condition
+	if ($module == 'menu' && $delta == 'scenes') {
+		variable_set('oavis_scenes_pages', $form['visibility']['path']['pages']['#value']);
+	}
+	// keep refined block title
+	$subjects = $oavis->ini['subjects'];
+	if (isset($subjects[$module][$delta])) {
+		variable_set('oavis_' . $module . '_' . $delta . '_title', $form['settings']['title']['#value']);
+	}
+}
+?>

@@ -1,0 +1,28 @@
+;	CAUTION !!!
+;	This theme should not be used without OpenAuto profile.
+
+name = OpenAqua
+description = Advanced theme for OpenAuto Project, based on Crescent.  Optimized to feature the specs of OA modules - standardized entities, powerful navigation systems, stable globalization, and more!
+core = 7.x
+version =	0.9.10
+base theme = crescent
+
+regions[header_1] = Header 1
+regions[header_2] = Header 2
+regions[expander] = Expander
+regions[content] = Content
+regions[sidebar] = Sidebar
+regions[mighty] = Mighty
+regions[footer_1] = Footer 1
+regions[footer_2] = Footer 2
+
+; Settings
+
+;	settings[default_logo] = 0
+;	settings[logo_path] = profiles/openauto/assets/logo.png
+;	settings[default_favicon] = 0
+;	settings[favicon_path] = profiles/openauto/assets/favicon.ico
+
+; Styles
+
+stylesheets[all][] = styles/openaqua.css
